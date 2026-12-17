@@ -1,9 +1,25 @@
-# macguffin
+# PROJECT MACGUFFIN
+This is a minecraft mod that is super cool and will DEFEAT the 2 week minecraft phase FOREVER!!!
 
-## Setup
+## TODO:
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
-
-## License
-
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+- Server-Side State
+  - [ ] Create a DB Schema (tracking Handoffs, Stashing, and Usage/Cooldown)
+  - [ ] Create a Database Adapter that interacts with the DB and provides structured data to the rest of the mod.
+  - [ ] Create a static class to manage the game state in-memory (committing to DB often)
+  - [ ] Figure out how to display game state and updates.
+    - Bossbar display for displaying current holder name
+    - Scoreboard display for cooldown time, last known coords (if applicable, with dimension).
+    - Title/Subtitle alerts for events (handoffs, cooldown reset)
+    - Glowing effect for current MacGuffin-holder.
+  - [ ] If dropped item is despawned or otherwise destroyed, give a new one to the last holder.
+- Client-Side Logic
+  - [ ] Create special type of bundle (ideally using extension of the normal bundle)
+    - Should have an enchantment glint
+    - Cannot be burned, despawn timer goes wayyy up
+    - Cannot be e-chested (attempt to catch edge-case where bundle is inside of shulker, otherwise disable shulker storage).
+    - Right-click action override - instead of throwing out latest item, it should trigger a dupe
+  - [ ] Implement Dupe Behavior - Creates a new bundle in the inventory (or thrown as an item if full) with the same contents as the MacGuffin.
+  - [ ] Implement dupe-checking - A dupe cannot occur if the cooldown period is not yet over.
+    - Implement a custom API for asking the server whether the item can be duped or not, implement the response server-side.
+    - Handle dupe attempt during cooldown - When used, the MacGuffin either behaves like a normal bundle OR emits a particle effect to signal that it is unable to dupe.
