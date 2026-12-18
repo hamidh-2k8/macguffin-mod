@@ -1,0 +1,42 @@
+package com.emcraft.macguffin.item;
+
+import com.emcraft.macguffin.Macguffin;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.BundleContents;
+
+/**
+ * Item registration. Registering the item does not create any instance, and the
+ * item is intentionally not added to any creative tab or recipe.
+ * 
+ * @author Austin
+ * @version 1.0
+ */
+public final class ModItems {
+
+	public static final ResourceKey<Item> MACGUFFIN_KEY = ResourceKey.create(Registries.ITEM, Macguffin.id("macguffin"));
+
+	public static final Item MACGUFFIN = Registry.register(
+			BuiltInRegistries.ITEM,
+			MACGUFFIN_KEY,
+			new MacGuffinItem(new Item.Properties()
+					.setId(MACGUFFIN_KEY)
+					.stacksTo(1)
+					.component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
+					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+					.fireResistant()));
+
+
+	private ModItems() {
+	}
+
+	/**
+	 * Forces class loading so the item is registered during mod init.
+	*/
+	public static void register() {
+	}
+}
