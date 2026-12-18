@@ -1,17 +1,100 @@
 package com.emcraft.macguffin.item;
 
+import com.emcraft.macguffin.Macguffin;
+import com.emcraft.macguffin.api.MacGuffinGameState;
+import com.emcraft.macguffin.api.MacGuffinServices;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BundleItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.level.Level;
 
 /**
- * The singleton MacGuffin: a bundle with vanilla storage behavior.
- * Duplication on use is added in Phase B; for now it behaves like a normal bundle.
- * 
- * @author Austin
- * @version 1.0	
+ * The singleton MacGuffin: a bundle with vanilla storage behavior. Using it in the world
+ * attempts a duplication instead of throwing out contents; inventory-UI clicks stay vanilla.
  */
 public class MacGuffinItem extends BundleItem {
-	
 	public MacGuffinItem(Properties properties) {
 		super(properties);
+	}
+
+	/**
+	 * Never calls super, so vanilla's "hold to throw contents" is never started, even when denied.
+	 * The client returns CONSUME (no swing, no action); the server decides and returns
+	 * SUCCESS_SERVER on success or FAIL otherwise.
+	 */
+	@Override
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
+			return InteractionResult.CONSUME;
+		}
+		ItemStack held = player.getItemInHand(hand);
+		return duplicate(serverPlayer, held) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
+	}
+
+	/** Runs one duplication attempt for the player. Returns true only if a bundle was delivered. */
+	private static boolean duplicate(ServerPlayer player, ItemStack held) {
+		BundleContents contents = held.get(DataComponents.BUNDLE_CONTENTS);
+		if (!held.is(ModItems.MACGUFFIN) || contents == null || contents.isEmpty()) {
+			message(player, "empty");
+			return false;
+		}
+		if (MacGuffinContents.containsMacGuffin(contents)) {
+			message(player, "nested");
+			return false;
+		}
+
+		// Fresh ordinary bundle; ItemStackTemplate entries are immutable, so sharing them is safe.
+		ItemStack copy = new ItemStack(Items.BUNDLE);
+		copy.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.copyOf(contents.items())));
+
+		BooleanSupplier deliver = () -> deliver(player, copy);
+		MacGuffinGameState.Result result;
+		try {
+			result = MacGuffinServices.gameState().tryDuplicate(player.getUUID(), deliver);
+		} catch (RuntimeException e) {
+			// Fail closed: never retry, since delivery may or may not have happened.
+			Macguffin.LOGGER.error("MacGuffin duplication failed with an exception", e);
+			message(player, "unavailable");
+			return false;
+		}
+
+		switch (result.status()) {
+			case SUCCESS -> {
+				message(player, "success");
+				player.playSound(SoundEvents.BUNDLE_INSERT, 1.0F, 1.0F);
+				return true;
+			}
+			case COOLDOWN_ACTIVE -> player.sendOverlayMessage(Component.translatable(
+					"message.macguffin.cooldown", DurationFormat.format(result.remainingCooldownMillis())));
+			case NOT_HOLDER -> message(player, "not_holder");
+			case DELIVERY_FAILED -> message(player, "delivery_failed");
+			case UNAVAILABLE -> message(player, "unavailable");
+		}
+		player.playSound(SoundEvents.BUNDLE_INSERT_FAIL, 1.0F, 1.0F);
+		return false;
+	}
+
+	/** Inserts the bundle if a slot is free, otherwise drops it. Bundles stack to 1, so never both. */
+	private static boolean deliver(ServerPlayer player, ItemStack bundle) {
+		// Checked explicitly: Inventory.add silently discards the item for a full creative inventory.
+		if (player.getInventory().getFreeSlot() >= 0) {
+			return player.getInventory().add(bundle);
+		}
+		return player.drop(bundle, false, Prediction.SERVER_ONLY) != null;
+	}
+
+	private static void message(ServerPlayer player, String key) {
+		player.sendOverlayMessage(Component.translatable("message.macguffin." + key));
 	}
 }
