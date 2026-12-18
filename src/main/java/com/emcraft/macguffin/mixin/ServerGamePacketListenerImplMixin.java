@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * and creative pick-item never copies one.
  *
  * <p>Tradeoffs: a MacGuffin can't be moved by the creative hotbar tabs (the normal inventory
- * tab still works), and an ignored packet is not followed by a resync, so the client may show
- * a stale slot until the inventory is next updated.
+ * tab still works). An ignored slot packet is followed by a full inventory resync so the client
+ * does not keep showing the change it predicted.
  *
  * @author Austin Benedicto
  * @version 1.0.0
@@ -39,12 +39,14 @@ public abstract class ServerGamePacketListenerImplMixin {
 	private void macguffin$guardCreativeSlot(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
 		if (MacGuffinContents.isOrHoldsMacGuffin(packet.itemStack())) {
 			ci.cancel();
+			this.player.inventoryMenu.sendAllDataToRemote(); // undo the client's predicted change
 			return;
 		}
 		
 		int slot = packet.slotNum();
 		if (slot >= 1 && slot <= 45 && MacGuffinContents.isOrHoldsMacGuffin(this.player.inventoryMenu.getSlot(slot).getItem())) {
 			ci.cancel();
+			this.player.inventoryMenu.sendAllDataToRemote(); // undo the client's predicted change
 		}
 	}
 
