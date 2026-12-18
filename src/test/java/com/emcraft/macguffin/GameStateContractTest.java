@@ -9,6 +9,13 @@ import com.emcraft.macguffin.item.DurationFormat;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Checks the {@link MacGuffinGameState} contract as modelled by {@link FakeGameState}, and the
+ * pure helpers. It does not exercise the item code itself.
+ *
+ * @author Austin Benedicto
+ * @version 1.0.0
+ */
 class GameStateContractTest {
 	private static final UUID PLAYER = UUID.randomUUID();
 

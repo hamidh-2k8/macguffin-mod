@@ -12,14 +12,24 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Command item arguments (/give, /item replace ... with) can't create a MacGuffin.
- * The one authorized issuance builds its stack in code and never passes through here.
+ * Command item arguments ({@code /give}, {@code /item replace ... with}) can't create a MacGuffin.
+ * The one authorized issuance builds its stack in code and never passes through here. Commands
+ * that copy an existing stack or parse item data from NBT are not covered.
+ *
+ * @author Austin Benedicto
+ * @version 1.0.0
  */
 @Mixin(ItemInput.class)
 public abstract class ItemInputMixin {
-	private static final SimpleCommandExceptionType macguffin$BLOCKED =
-			new SimpleCommandExceptionType(Component.translatable("message.macguffin.command_blocked"));
+	private static final SimpleCommandExceptionType macguffin$BLOCKED = new SimpleCommandExceptionType(Component.translatable("message.macguffin.command_blocked"));
 
+	/**
+	 * Fails the command when the argument names the MacGuffin.
+	 *
+	 * @param count the requested stack size
+	 * @param cir the callback
+	 * @throws CommandSyntaxException always, when the item is the MacGuffin
+	 */
 	@Inject(method = "createItemStack", at = @At("HEAD"))
 	private void macguffin$noCommandCreation(int count, CallbackInfoReturnable<ItemStack> cir) throws CommandSyntaxException {
 		if (((ItemInput) (Object) this).item().value() == ModItems.MACGUFFIN) {

@@ -11,11 +11,20 @@ import net.minecraft.world.entity.item.ItemEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Common (client and server) entrypoint: registers items and server lifecycle hooks. */
+/**
+ * Common (client and server) entrypoint: registers the item and the server-side hooks.
+ *
+ * @author Austin Benedicto
+ * @version 1.0.0
+ */
 public class Macguffin implements ModInitializer {
+	/** The mod id, also used as the resource namespace. */
 	public static final String MOD_ID = "macguffin";
+
+	/** Shared logger, named after the mod id. */
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	/** Registers the item and the lifecycle hooks. Runs once at mod initialization. */
 	@Override
 	public void onInitialize() {
 		ModItems.register();
@@ -29,7 +38,12 @@ public class Macguffin implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MacGuffinServices.reset());
 	}
 
-	/** Builds an identifier in this mod's namespace. */
+	/**
+	 * Builds an identifier in this mod's namespace.
+	 *
+	 * @param path the path part of the identifier
+	 * @return {@code macguffin:<path>}
+	 */
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}

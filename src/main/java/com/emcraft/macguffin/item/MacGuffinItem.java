@@ -20,35 +20,67 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.Level;
 
 /**
- * The singleton MacGuffin: a bundle with vanilla storage behavior. Using it in the world
- * attempts a duplication instead of throwing out contents; inventory-UI clicks stay vanilla.
+ * The singleton MacGuffin: a bundle with vanilla storage behavior.
+ *
+ * <p>Using it in the world attempts a duplication instead of throwing out its contents;
+ * inventory-UI clicks keep vanilla bundle behavior. All duplication work runs on the logical
+ * server, and whether an attempt is allowed is decided by the installed
+ * {@link MacGuffinGameState}.
+ *
+ * @author Austin Benedicto
+ * @version 1.0.0
  */
 public class MacGuffinItem extends BundleItem {
+	/**
+	 * Creates the item.
+	 *
+	 * @param properties item properties, including the registry id
+	 */
 	public MacGuffinItem(Properties properties) {
 		super(properties);
 	}
 
 	/**
-	 * Never calls super, so vanilla's "hold to throw contents" is never started, even when denied.
-	 * The client returns CONSUME (no swing, no action); the server decides and returns
-	 * SUCCESS_SERVER on success or FAIL otherwise.
+	 * Attempts one duplication. Never calls {@code super}, so vanilla's "hold to throw out
+	 * contents" never starts, even when the attempt is denied.
+	 *
+	 * <p>On the client this does nothing and returns {@code CONSUME} (no swing); the server
+	 * decides. Denied attempts leave the item and its contents unchanged.
+	 *
+	 * @param level the level of the user
+	 * @param player the user
+	 * @param hand the hand holding the item
+	 * @return {@code SUCCESS_SERVER} if a bundle was delivered, {@code FAIL} if the server denied
+	 *         the attempt, {@code CONSUME} on the client
 	 */
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
 			return InteractionResult.CONSUME;
 		}
+
 		ItemStack held = player.getItemInHand(hand);
 		return duplicate(serverPlayer, held) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
 	}
 
-	/** Runs one duplication attempt for the player. Returns true only if a bundle was delivered. */
+	/**
+	 * Runs one duplication attempt: validates the held stack, builds an ordinary bundle with a
+	 * copy of the contents, and asks the game state to authorize and deliver it.
+	 *
+	 * <p>If the game state throws, the attempt is treated as unavailable and is not retried,
+	 * since delivery may or may not have happened.
+	 *
+	 * @param player the server-side player using the item
+	 * @param held the stack being used
+	 * @return {@code true} only if the game state reported success
+	 */
 	private static boolean duplicate(ServerPlayer player, ItemStack held) {
 		BundleContents contents = held.get(DataComponents.BUNDLE_CONTENTS);
 		if (!held.is(ModItems.MACGUFFIN) || contents == null || contents.isEmpty()) {
 			message(player, "empty");
 			return false;
 		}
+
 		if (MacGuffinContents.containsMacGuffin(contents)) {
 			message(player, "nested");
 			return false;
@@ -60,6 +92,7 @@ public class MacGuffinItem extends BundleItem {
 
 		BooleanSupplier deliver = () -> deliver(player, copy);
 		MacGuffinGameState.Result result;
+
 		try {
 			result = MacGuffinServices.gameState().tryDuplicate(player.getUUID(), deliver);
 		} catch (RuntimeException e) {
@@ -85,12 +118,21 @@ public class MacGuffinItem extends BundleItem {
 		return false;
 	}
 
-	/** Inserts the bundle if a slot is free, otherwise drops it. Bundles stack to 1, so never both. */
+	/**
+	 * Delivers the new bundle: inserted if a main-inventory slot is free, otherwise dropped.
+	 * Bundles stack to one, so it is never both.
+	 *
+	 * @param player the receiving player
+	 * @param bundle the bundle to deliver
+	 * @return {@code true} if the bundle was inserted or dropped; {@code false} only if the drop
+	 *         produced no item entity
+	 */
 	private static boolean deliver(ServerPlayer player, ItemStack bundle) {
 		// Checked explicitly: Inventory.add silently discards the item for a full creative inventory.
 		if (player.getInventory().getFreeSlot() >= 0) {
 			return player.getInventory().add(bundle);
 		}
+		
 		return player.drop(bundle, false, Prediction.SERVER_ONLY) != null;
 	}
 

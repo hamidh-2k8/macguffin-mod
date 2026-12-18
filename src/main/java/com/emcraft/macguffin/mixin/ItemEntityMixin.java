@@ -12,9 +12,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * The MacGuffin takes no damage at all. Vanilla's destroyed path would empty a bundle and
  * spill its contents, so damage resistance by type alone is not enough.
+ *
+ * @author Austin Benedicto
+ * @version 1.0.0
  */
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin {
+	
+	/**
+	 * Rejects all damage to a MacGuffin item entity.
+	 *
+	 * @param level the level
+	 * @param source the damage source
+	 * @param damage the damage amount
+	 * @param cir the callback; set to {@code false} (damage not applied) for a MacGuffin
+	 */
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void macguffin$ignoreDamage(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
 		if (MacGuffinProtection.isProtected((ItemEntity) (Object) this)) {

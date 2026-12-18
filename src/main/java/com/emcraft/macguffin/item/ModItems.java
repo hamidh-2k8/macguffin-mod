@@ -10,16 +10,20 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.BundleContents;
 
 /**
- * Item registration. Registering the item does not create any instance, and the
- * item is intentionally not added to any creative tab or recipe.
- * 
- * @author Austin
- * @version 1.0
+ * Item registration. Registering the item does not create any instance, and the item is
+ * intentionally not added to any creative tab or recipe.
+ *
+ * @author Austin Benedicto
+ * @version 1.0.0
  */
 public final class ModItems {
-
+	/** Registry key of the MacGuffin item ({@code macguffin:macguffin}). */
 	public static final ResourceKey<Item> MACGUFFIN_KEY = ResourceKey.create(Registries.ITEM, Macguffin.id("macguffin"));
 
+	/**
+	 * The registered MacGuffin item type. It has stack size 1, vanilla bundle storage, a
+	 * permanent enchantment glint and vanilla fire resistance.
+	 */
 	public static final Item MACGUFFIN = Registry.register(
 			BuiltInRegistries.ITEM,
 			MACGUFFIN_KEY,
@@ -28,15 +32,12 @@ public final class ModItems {
 					.stacksTo(1)
 					.component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
 					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
-					.fireResistant()));
-
+					.fireResistant())); // vanilla IS_FIRE tag covers fire and lava
 
 	private ModItems() {
 	}
 
-	/**
-	 * Forces class loading so the item is registered during mod init.
-	*/
+	/** Forces class loading so the item is registered during mod initialization. */
 	public static void register() {
 	}
 }

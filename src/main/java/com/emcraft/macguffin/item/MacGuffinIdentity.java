@@ -7,32 +7,38 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Read-only access to the canonical instance ID stored on the MacGuffin stack.
- * This class never creates an ID; issuing one belongs to the game-state owner.
- * 
- * @author Austin
- * @version 1.0
+ * Read-only access to the canonical instance ID stored on a MacGuffin stack.
+ *
+ * <p>This class never creates or changes an ID; issuing one belongs to the game-state owner.
+ * The ID is read as a UUID in vanilla's standard encoding from the {@code custom_data}
+ * component. Nothing in this mod calls {@link #read(ItemStack)} yet, and the encoding has not
+ * been confirmed against the partner's issuance code.
+ *
+ * @author Austin Benedicto
+ * @version 1.0.0
  */
 public final class MacGuffinIdentity {
-
-	/** Key inside the stack's custom_data component. */
+	/** Key inside the stack's {@code custom_data} component that marks a MacGuffin instance. */
 	public static final String ID_KEY = "macguffin_id";
 
 	private MacGuffinIdentity() {}
 
-	/** 
-	 * Returns the stack's canonical ID, or empty if it is not a MacGuffin or has no valid ID. 
-	 * @param stack the item stack to read the ID from
-	 * @return the stack's canonical ID, or empty if it is not a MacGuffin or has no valid ID
+	/**
+	 * Reads the canonical instance ID from a stack.
+	 *
+	 * @param stack the stack to inspect
+	 * @return the ID, or empty if the stack is not a MacGuffin or has no valid ID
 	 */
 	public static Optional<UUID> read(ItemStack stack) {
 		if (!stack.is(ModItems.MACGUFFIN)) {
 			return Optional.empty();
 		}
+
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		if (data == null) {
 			return Optional.empty();
 		}
+		
 		return data.copyTag().read(ID_KEY, net.minecraft.core.UUIDUtil.CODEC);
 	}
 }
