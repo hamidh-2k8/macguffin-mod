@@ -6,8 +6,11 @@
 		"BundleItemMixin",
 		"EntityMixin",
 		"ExampleMixin",
+		"InventoryMixin",
 		"ItemEntityMixin",
+		"ItemInputMixin",
 		"PlayerEnderChestContainerMixin",
+		"ServerGamePacketListenerImplMixin",
 		"SlotMixin"
 	],
 	"injectors": {

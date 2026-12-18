@@ -2,6 +2,7 @@ package com.emcraft.macguffin.mixin;
 
 import com.emcraft.macguffin.item.MacGuffinContents;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +28,14 @@ public abstract class SlotMixin {
 	private void macguffin$noEnderChestStorage(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
 		if (this.container instanceof PlayerEnderChestContainer && MacGuffinContents.isOrHoldsMacGuffin(stack)) {
 			cir.setReturnValue(false);
+		}
+	}
+
+	/** Creative middle-click clone must not copy the MacGuffin (or anything holding one). */
+	@Inject(method = "safeClone", at = @At("HEAD"), cancellable = true)
+	private void macguffin$noClone(Player player, CallbackInfoReturnable<ItemStack> cir) {
+		if (MacGuffinContents.isOrHoldsMacGuffin(((Slot) (Object) this).getItem())) {
+			cir.setReturnValue(ItemStack.EMPTY);
 		}
 	}
 }
