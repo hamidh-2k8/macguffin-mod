@@ -2,12 +2,11 @@ package com.emcraft.macguffin.item;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemInstance;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-/** Server-side checks on what a bundle holds, used to keep the MacGuffin from being copied indirectly. */
+/** Server-side checks for a MacGuffin hidden inside other items, so it can't be copied or stored indirectly. */
 public final class MacGuffinContents {
 	/** Safety cap on nesting depth; anything deeper is treated as unsafe (fail closed). */
 	private static final int MAX_DEPTH = 32;
@@ -20,23 +19,35 @@ public final class MacGuffinContents {
 	 * (covers canonical, duplicate and malformed copies).
 	 */
 	public static boolean containsMacGuffin(BundleContents contents) {
-		return scan(contents.items(), 0);
+		return anyHolds(contents.items(), 1);
 	}
 
-	private static boolean scan(Iterable<ItemStackTemplate> items, int depth) {
+	/**
+	 * True if the item is a MacGuffin, or holds one inside a bundle or container
+	 * (e.g. a shulker box) at any depth.
+	 */
+	public static boolean isOrHoldsMacGuffin(ItemInstance item) {
+		return holds(item, 0);
+	}
+
+	private static boolean holds(ItemInstance item, int depth) {
 		if (depth > MAX_DEPTH) {
 			return true;
 		}
-		for (ItemStackTemplate item : items) {
-			if (isMacGuffin(item)) {
-				return true;
-			}
-			BundleContents bundle = item.get(DataComponents.BUNDLE_CONTENTS);
-			if (bundle != null && scan(bundle.items(), depth + 1)) {
-				return true;
-			}
-			ItemContainerContents container = item.get(DataComponents.CONTAINER);
-			if (container != null && scan(container.nonEmptyItems(), depth + 1)) {
+		if (isMacGuffin(item)) {
+			return true;
+		}
+		BundleContents bundle = item.get(DataComponents.BUNDLE_CONTENTS);
+		if (bundle != null && anyHolds(bundle.items(), depth + 1)) {
+			return true;
+		}
+		ItemContainerContents container = item.get(DataComponents.CONTAINER);
+		return container != null && anyHolds(container.nonEmptyItems(), depth + 1);
+	}
+
+	private static boolean anyHolds(Iterable<? extends ItemInstance> items, int depth) {
+		for (ItemInstance item : items) {
+			if (holds(item, depth)) {
 				return true;
 			}
 		}
