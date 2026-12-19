@@ -18,11 +18,13 @@ import net.minecraft.world.item.component.BundleContents;
  */
 public final class ModItems {
 	/** Registry key of the MacGuffin item ({@code macguffin:macguffin}). */
-	public static final ResourceKey<Item> MACGUFFIN_KEY = ResourceKey.create(Registries.ITEM, Macguffin.id("macguffin"));
+	public static final ResourceKey<Item> MACGUFFIN_KEY =
+			ResourceKey.create(Registries.ITEM, Macguffin.id("macguffin"));
 
 	/**
-	 * The registered MacGuffin item type. It has stack size 1, vanilla bundle storage, a
-	 * permanent enchantment glint and vanilla fire resistance.
+	 * The registered MacGuffin item type. It has stack size 1, vanilla bundle storage and a
+	 * permanent enchantment glint. It is deliberately <em>not</em> fire resistant: fire and lava
+	 * damage must reach {@link MacGuffinProtection} so the item is returned to its holder.
 	 */
 	public static final Item MACGUFFIN = Registry.register(
 			BuiltInRegistries.ITEM,
@@ -31,8 +33,7 @@ public final class ModItems {
 					.setId(MACGUFFIN_KEY)
 					.stacksTo(1)
 					.component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
-					.fireResistant())); // vanilla IS_FIRE tag covers fire and lava
+					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
 	private ModItems() {
 	}

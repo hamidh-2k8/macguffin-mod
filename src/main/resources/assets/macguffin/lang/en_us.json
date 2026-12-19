@@ -1,11 +1,8 @@
 {
 	"item.macguffin.macguffin": "MacGuffin",
 	"message.macguffin.success": "The MacGuffin was duplicated!",
-	"message.macguffin.empty": "The MacGuffin is empty.",
-	"message.macguffin.nested": "A MacGuffin can't be duplicated while it holds another MacGuffin.",
 	"message.macguffin.cooldown": "Duplication on cooldown: %s remaining",
-	"message.macguffin.not_holder": "You are not the current holder.",
-	"message.macguffin.delivery_failed": "Duplication failed. Nothing was delivered.",
-	"message.macguffin.unavailable": "The MacGuffin is unavailable right now.",
+	"message.macguffin.failed": "The dupe didn't work.",
+	"message.macguffin.returned": "The MacGuffin was returned to you.",
 	"message.macguffin.command_blocked": "The MacGuffin can't be created with commands."
 }

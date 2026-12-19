@@ -1,36 +1,36 @@
 package com.emcraft.macguffin.item;
 
-import com.emcraft.macguffin.Macguffin;
-import com.emcraft.macguffin.api.MacGuffinGameState;
-import com.emcraft.macguffin.api.MacGuffinServices;
-import java.util.List;
-import java.util.function.BooleanSupplier;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
+import java.util.function.Consumer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The singleton MacGuffin: a bundle with vanilla storage behavior.
  *
- * <p>Using it in the world attempts a duplication instead of throwing out its contents;
- * inventory-UI clicks keep vanilla bundle behavior. All duplication work runs on the logical
- * server, and whether an attempt is allowed is decided by the installed
- * {@link MacGuffinGameState}.
+ * <p>Using it in the world asks the server to duplicate it (see the client {@code DupeRequests} and
+ * server {@code DupeResponder}) instead of throwing out its contents; inventory-UI clicks keep
+ * vanilla bundle behavior. It also remembers which player last held it, so it can be returned to
+ * them if it would otherwise be destroyed.
  *
  * @author Austin Benedicto
  * @version 1.0.0
  */
 public class MacGuffinItem extends BundleItem {
+	/**
+	 * Called on the client when the item is used. Defaults to doing nothing and is set by the client
+	 * entrypoint, so this common class never references client-only code.
+	 */
+	public static volatile Consumer<InteractionHand> clientUseHook = hand -> {};
+
 	/**
 	 * Creates the item.
 	 *
@@ -41,102 +41,38 @@ public class MacGuffinItem extends BundleItem {
 	}
 
 	/**
-	 * Attempts one duplication. Never calls {@code super}, so vanilla's "hold to throw out
-	 * contents" never starts, even when the attempt is denied.
-	 *
-	 * <p>On the client this does nothing and returns {@code CONSUME} (no swing); the server
-	 * decides. Denied attempts leave the item and its contents unchanged.
+	 * Asks the server for a duplication (client side only) and never calls {@code super}, so
+	 * vanilla's "hold to throw out contents" never starts. The server does nothing here: it acts
+	 * on the request packet, which it validates itself.
 	 *
 	 * @param level the level of the user
 	 * @param player the user
 	 * @param hand the hand holding the item
-	 * @return {@code SUCCESS_SERVER} if a bundle was delivered, {@code FAIL} if the server denied
-	 *         the attempt, {@code CONSUME} on the client
+	 * @return always {@code CONSUME} (no swing, no further use)
 	 */
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
-			return InteractionResult.CONSUME;
+		if (level.isClientSide()) {
+			clientUseHook.accept(hand);
 		}
-
-		ItemStack held = player.getItemInHand(hand);
-		return duplicate(serverPlayer, held) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
+		return InteractionResult.CONSUME;
 	}
 
 	/**
-	 * Runs one duplication attempt: validates the held stack, builds an ordinary bundle with a
-	 * copy of the contents, and asks the game state to authorize and deliver it.
+	 * Remembers the player carrying the stack. Runs on the server for items in a player's inventory;
+	 * the stack is only changed when the holder differs from the recorded one.
 	 *
-	 * <p>If the game state throws, the attempt is treated as unavailable and is not retried,
-	 * since delivery may or may not have happened.
-	 *
-	 * @param player the server-side player using the item
-	 * @param held the stack being used
-	 * @return {@code true} only if the game state reported success
+	 * @param stack the stack being ticked
+	 * @param level the level
+	 * @param owner the entity carrying it
+	 * @param slot the equipment slot it is in, or {@code null}
 	 */
-	private static boolean duplicate(ServerPlayer player, ItemStack held) {
-		BundleContents contents = held.get(DataComponents.BUNDLE_CONTENTS);
-		if (!held.is(ModItems.MACGUFFIN) || contents == null || contents.isEmpty()) {
-			message(player, "empty");
-			return false;
+	@Override
+	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+		super.inventoryTick(stack, level, owner, slot);
+		if (owner instanceof ServerPlayer player
+				&& !MacGuffinIdentity.readLastHolder(stack).filter(player.getUUID()::equals).isPresent()) {
+			MacGuffinIdentity.writeLastHolder(stack, player.getUUID());
 		}
-
-		if (MacGuffinContents.containsMacGuffin(contents)) {
-			message(player, "nested");
-			return false;
-		}
-
-		// Fresh ordinary bundle; ItemStackTemplate entries are immutable, so sharing them is safe.
-		ItemStack copy = new ItemStack(Items.BUNDLE);
-		copy.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.copyOf(contents.items())));
-
-		BooleanSupplier deliver = () -> deliver(player, copy);
-		MacGuffinGameState.Result result;
-
-		try {
-			result = MacGuffinServices.gameState().tryDuplicate(player.getUUID(), deliver);
-		} catch (RuntimeException e) {
-			// Fail closed: never retry, since delivery may or may not have happened.
-			Macguffin.LOGGER.error("MacGuffin duplication failed with an exception", e);
-			message(player, "unavailable");
-			return false;
-		}
-
-		switch (result.status()) {
-			case SUCCESS -> {
-				message(player, "success");
-				player.playSound(SoundEvents.BUNDLE_INSERT, 1.0F, 1.0F);
-				return true;
-			}
-			case COOLDOWN_ACTIVE -> player.sendOverlayMessage(Component.translatable(
-					"message.macguffin.cooldown", DurationFormat.format(result.remainingCooldownMillis())));
-			case NOT_HOLDER -> message(player, "not_holder");
-			case DELIVERY_FAILED -> message(player, "delivery_failed");
-			case UNAVAILABLE -> message(player, "unavailable");
-		}
-		player.playSound(SoundEvents.BUNDLE_INSERT_FAIL, 1.0F, 1.0F);
-		return false;
-	}
-
-	/**
-	 * Delivers the new bundle: inserted if a main-inventory slot is free, otherwise dropped.
-	 * Bundles stack to one, so it is never both.
-	 *
-	 * @param player the receiving player
-	 * @param bundle the bundle to deliver
-	 * @return {@code true} if the bundle was inserted or dropped; {@code false} only if the drop
-	 *         produced no item entity
-	 */
-	private static boolean deliver(ServerPlayer player, ItemStack bundle) {
-		// Checked explicitly: Inventory.add silently discards the item for a full creative inventory.
-		if (player.getInventory().getFreeSlot() >= 0) {
-			return player.getInventory().add(bundle);
-		}
-		
-		return player.drop(bundle, false, Prediction.SERVER_ONLY) != null;
-	}
-
-	private static void message(ServerPlayer player, String key) {
-		player.sendOverlayMessage(Component.translatable("message.macguffin." + key));
 	}
 }

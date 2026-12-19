@@ -19,29 +19,32 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 	/**
-	 * Cancels destructive removal of a MacGuffin item entity.
+	 * Intercepts destructive removal of a MacGuffin item entity: returns it to its last holder, or
+	 * (if none is known) refuses the removal.
 	 *
 	 * @param reason why vanilla is removing the entity
 	 * @param ci the callback; cancelled to refuse the removal
 	 */
 	@Inject(method = "remove", at = @At("HEAD"), cancellable = true)
-	private void macguffin$refuseDestruction(Entity.RemovalReason reason, CallbackInfo ci) {
-
-		if ((Object) this instanceof ItemEntity item && MacGuffinProtection.shouldBlockRemoval(item, reason)) {
+	private void macguffin$returnInsteadOfRemove(Entity.RemovalReason reason, CallbackInfo ci) {
+		if ((Object) this instanceof ItemEntity item && MacGuffinProtection.isDestructiveRemoval(item, reason)
+				&& !MacGuffinProtection.returnToHolder(item)) {
 			ci.cancel();
 		}
 	}
 
 	/**
-	 * Parks a MacGuffin item entity instead of letting vanilla discard it below the world.
+	 * Void handling: returns a MacGuffin to its last holder, or parks it if none is known, instead
+	 * of letting vanilla discard it below the world.
 	 *
 	 * @param ci the callback; cancelled to skip vanilla's void handling
 	 */
 	@Inject(method = "onBelowWorld", at = @At("HEAD"), cancellable = true)
-	private void macguffin$holdInsteadOfVoid(CallbackInfo ci) {
-		
+	private void macguffin$returnInsteadOfVoid(CallbackInfo ci) {
 		if ((Object) this instanceof ItemEntity item && MacGuffinProtection.isProtected(item)) {
-			MacGuffinProtection.holdAboveVoid(item);
+			if (!MacGuffinProtection.returnToHolder(item)) {
+				MacGuffinProtection.holdAboveVoid(item);
+			}
 			ci.cancel();
 		}
 	}
