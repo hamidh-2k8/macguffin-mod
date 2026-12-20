@@ -1,6 +1,5 @@
 package com.emcraft.macguffin.item;
 
-import java.util.function.Consumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -16,21 +15,15 @@ import org.jspecify.annotations.Nullable;
 /**
  * The singleton MacGuffin: a bundle with vanilla storage behavior.
  *
- * <p>Using it in the world asks the server to duplicate it (see the client {@code DupeRequests} and
- * server {@code DupeResponder}) instead of throwing out its contents; inventory-UI clicks keep
- * vanilla bundle behavior. It also remembers which player last held it, so it can be returned to
- * them if it would otherwise be destroyed.
+ * <p>Using it in the world duplicates it instead of throwing out its contents; the request is sent
+ * by the client's {@code DupeRequests} and answered by the server's {@code DupeResponder}, so this
+ * class holds no client code. Inventory-UI clicks keep vanilla bundle behavior. It also remembers
+ * which player last held it, so it can be returned to them if it would otherwise be destroyed.
  *
  * @author Austin Benedicto
  * @version 1.0.0
  */
 public class MacGuffinItem extends BundleItem {
-	/**
-	 * Called on the client when the item is used. Defaults to doing nothing and is set by the client
-	 * entrypoint, so this common class never references client-only code.
-	 */
-	public static volatile Consumer<InteractionHand> clientUseHook = hand -> {};
-
 	/**
 	 * Creates the item.
 	 *
@@ -41,9 +34,10 @@ public class MacGuffinItem extends BundleItem {
 	}
 
 	/**
-	 * Asks the server for a duplication (client side only) and never calls {@code super}, so
-	 * vanilla's "hold to throw out contents" never starts. The server does nothing here: it acts
-	 * on the request packet, which it validates itself.
+	 * Does nothing and never calls {@code super}, so vanilla's "hold to throw out contents" can't
+	 * start. A dupe is requested through the client's use-item callback, which normally pre-empts this
+	 * method; this only runs on the server (and as a safety net), where the request packet is what
+	 * the server acts on.
 	 *
 	 * @param level the level of the user
 	 * @param player the user
@@ -52,9 +46,6 @@ public class MacGuffinItem extends BundleItem {
 	 */
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (level.isClientSide()) {
-			clientUseHook.accept(hand);
-		}
 		return InteractionResult.CONSUME;
 	}
 

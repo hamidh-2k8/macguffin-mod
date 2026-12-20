@@ -1,15 +1,17 @@
 package com.emcraft.macguffin.client;
 
-import com.emcraft.macguffin.item.MacGuffinItem;
+import com.emcraft.macguffin.item.ModItems;
 import com.emcraft.macguffin.item.Timestamp;
 import com.emcraft.macguffin.network.DupeRequestPayload;
 import com.emcraft.macguffin.network.DupeResultPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 
 /**
  * Client side of the dupe: sends the request when the MacGuffin is used and shows the server's
@@ -23,9 +25,16 @@ public final class DupeRequests {
 	private DupeRequests() {
 	}
 
-	/** Hooks the item's use action to {@link #send(InteractionHand)} and starts listening for results. */
+	/** Starts sending a request whenever the MacGuffin is used, and listens for the server's result. */
 	public static void register() {
-		MacGuffinItem.clientUseHook = DupeRequests::send;
+		// This event also fires for the integrated server in singleplayer, so only act on the client side.
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (!level.isClientSide() || !player.getItemInHand(hand).is(ModItems.MACGUFFIN)) {
+				return InteractionResult.PASS;
+			}
+			send(hand);
+			return InteractionResult.CONSUME; // no swing, and vanilla's use packet is not sent
+		});
 		ClientPlayNetworking.registerGlobalReceiver(DupeResultPayload.TYPE,
 				(payload, context) -> show(context.client(), payload));
 	}
