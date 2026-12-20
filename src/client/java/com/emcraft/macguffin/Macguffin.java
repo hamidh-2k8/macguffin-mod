@@ -13,7 +13,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Common (client and server) entrypoint: registers the item, packets and the server-side hooks.
+ * Main entrypoint: registers the item, packets and the server-side hooks. The whole mod lives in the
+ * client source set and is marked client-only, so it runs in singleplayer or a LAN host (whose
+ * integrated server is part of the client) and is skipped by a dedicated server.
  *
  * @author Austin Benedicto
  * @version 1.0.0
