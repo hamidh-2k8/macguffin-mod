@@ -9,6 +9,7 @@ import com.emcraft.macguffin.network.DupeResultPayload;
 import com.emcraft.macguffin.network.DupeResultPayload.Outcome;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -40,6 +41,7 @@ public final class DupeResponder {
 	 * Handles one request on the server thread. Succeeds only if the player really holds a
 	 * non-empty MacGuffin (with no MacGuffin inside), the cooldown is over, and the bundle was
 	 * delivered. A refused or failed attempt leaves the item and its contents unchanged.
+	 * A refusal for cooldown also puffs smoke at the player.
 	 *
 	 * @param player the server-side player who sent the request
 	 * @param hand the hand they claim to be using
@@ -57,6 +59,8 @@ public final class DupeResponder {
 		long now = server.overworld().getGameTime();
 		int remaining = Cooldown.remainingTicks(MacGuffinSavedData.get(server).lastDupeTick(), now);
 		if (remaining > 0) {
+			// Server-sent, so nearby players see the refusal too.
+			player.level().sendParticles(ParticleTypes.SMOKE, player.getX(), player.getEyeY() - 0.3, player.getZ(), 8, 0.2, 0.2, 0.2, 0.01);
 			reply(player, Outcome.COOLDOWN, remaining);
 			return;
 		}
