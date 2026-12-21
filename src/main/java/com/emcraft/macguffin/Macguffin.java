@@ -12,20 +12,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Main entrypoint: registers the item, packets and the server-side hooks. The whole mod lives in the
- * client source set and is marked client-only, so it runs in singleplayer or a LAN host (whose
- * integrated server is part of the client) and is skipped by a dedicated server.
- *
- * @author Austin Benedicto
- * @version 1.0.0
- */
 public class Macguffin implements ModInitializer {
-	/** The mod id, also used as the resource namespace. */
 	public static final String MOD_ID = "macguffin";
-
-	/** Shared logger, named after the mod id. */
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static final Logger LOGGER = LoggerFactory.getLogger("EMCraft MacGuffin Mod");
 
 	/** Registers the item, packets and hooks. Runs once at mod initialization. */
 	@Override
@@ -34,6 +23,11 @@ public class Macguffin implements ModInitializer {
 		ModPackets.register();
 		DupeResponder.register();
 		PendingReturns.register();
+
+		LOGGER.info("Initializing EMCraft MacGuffin Mod");
+
+		DBConnector db = new DBConnector();
+
 	}
 
 	/**
