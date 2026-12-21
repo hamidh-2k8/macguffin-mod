@@ -5,6 +5,7 @@ import com.emcraft.macguffin.item.MacGuffinContents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
@@ -49,6 +51,7 @@ public final class MostWanted {
 	/** Starts the once-a-second refresh. */
 	public static void register() {
 		BAR.setProgress(1.0F);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> lastLines = List.of());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % UPDATE_INTERVAL == 0) {
 				update(server);
@@ -150,8 +153,12 @@ public final class MostWanted {
 					false, BlankFormat.INSTANCE);
 		}
 		scoreboard.setDisplayObjective(DisplaySlot.SIDEBAR, objective);
-		for (String old : lastLines) {
-			scoreboard.resetAllPlayerScores(ScoreHolder.forNameOnly(old));
+		// Remove any entries actually stored on the objective (including stale ones persisted in
+		// scoreboard.dat from a previous session) that are no longer part of the current lines.
+		for (PlayerScoreEntry entry : new ArrayList<>(scoreboard.listPlayerScores(objective))) {
+			if (!lines.contains(entry.owner())) {
+				scoreboard.resetSinglePlayerScore(ScoreHolder.forNameOnly(entry.owner()), objective);
+			}
 		}
 		for (int i = 0; i < lines.size(); i++) {
 			scoreboard.getOrCreatePlayerScore(ScoreHolder.forNameOnly(lines.get(i)), objective)

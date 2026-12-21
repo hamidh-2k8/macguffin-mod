@@ -8,18 +8,18 @@
         "model": {
           "type": "minecraft:condition",
           "property": "minecraft:bundle/has_selected_item",
-          "on_false": { "type": "minecraft:model", "model": "minecraft:item/bundle" },
+          "on_false": { "type": "minecraft:model", "model": "macguffin:item/macguffin" },
           "on_true": {
             "type": "minecraft:composite",
             "models": [
-              { "type": "minecraft:model", "model": "minecraft:item/bundle_open_back" },
+              { "type": "minecraft:model", "model": "macguffin:item/macguffin_open_back" },
               { "type": "minecraft:bundle/selected_item" },
-              { "type": "minecraft:model", "model": "minecraft:item/bundle_open_front" }
+              { "type": "minecraft:model", "model": "macguffin:item/macguffin_open_front" }
             ]
           }
         }
       }
     ],
-    "fallback": { "type": "minecraft:model", "model": "minecraft:item/bundle" }
+    "fallback": { "type": "minecraft:model", "model": "macguffin:item/macguffin" }
   }
 }

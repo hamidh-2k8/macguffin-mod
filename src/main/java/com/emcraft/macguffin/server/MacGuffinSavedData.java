@@ -180,4 +180,20 @@ public class MacGuffinSavedData extends SavedData {
 		setDirty();
 		return stacks;
 	}
+
+	/**
+	 * Resets all stored MacGuffin state to its default empty values. Intended only for admin
+	 * recovery when the MacGuffin has been permanently lost due to a technical issue.
+	 */
+	public void clearAll() {
+		this.lastDupeTimestamp = Cooldown.NEVER;
+		this.lastStashTimestamp = Cooldown.NEVER;
+		this.lastHandoffTimestamp = Cooldown.NEVER;
+		this.lastStashLocation = Optional.empty();
+		this.lastStashDimension = Optional.empty();
+		this.lastHandoffPlayerUUID = Optional.empty();
+		this.lastHandoffPlayerName = Optional.empty();
+		this.pendingReturns.clear();
+		setDirty();
+	}
 }

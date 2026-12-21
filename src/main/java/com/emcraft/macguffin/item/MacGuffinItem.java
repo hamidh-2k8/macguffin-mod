@@ -1,6 +1,7 @@
 package com.emcraft.macguffin.item;
 
 import com.emcraft.macguffin.server.MacGuffinSavedData;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -25,6 +26,9 @@ import org.jspecify.annotations.Nullable;
  * @version 1.0.0
  */
 public class MacGuffinItem extends BundleItem {
+	private static final Component STYLED_NAME = Component.translatable("item.macguffin.macguffin")
+			.withStyle(style -> style.withColor(0xA52223));
+
 	/**
 	 * Creates the item.
 	 *
@@ -32,6 +36,11 @@ public class MacGuffinItem extends BundleItem {
 	 */
 	public MacGuffinItem(Properties properties) {
 		super(properties);
+	}
+
+	@Override
+	public Component getName(ItemStack stack) {
+		return STYLED_NAME;
 	}
 
 	/**

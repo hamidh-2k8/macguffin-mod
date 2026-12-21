@@ -33,7 +33,8 @@ public final class ModItems {
 					.setId(MACGUFFIN_KEY)
 					.stacksTo(1)
 					.component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
+					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+					.component(DataComponents.TOOLTIP_STYLE, Macguffin.id("macguffin"))));
 
 	private ModItems() {
 	}

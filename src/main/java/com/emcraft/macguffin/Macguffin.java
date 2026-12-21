@@ -3,6 +3,7 @@ package com.emcraft.macguffin;
 import com.emcraft.macguffin.item.MacGuffinProtection;
 import com.emcraft.macguffin.item.ModItems;
 import com.emcraft.macguffin.network.ModPackets;
+import com.emcraft.macguffin.server.Commands;
 import com.emcraft.macguffin.server.DupeResponder;
 import com.emcraft.macguffin.server.MostWanted;
 import com.emcraft.macguffin.server.PendingReturns;
@@ -26,7 +27,7 @@ public class Macguffin implements ModInitializer {
 		DupeResponder.register();
 		PendingReturns.register();
 		MostWanted.register();
-
+		Commands.registerCommands();
 	}
 
 	/**
