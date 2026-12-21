@@ -34,12 +34,6 @@ public class Macguffin implements ModInitializer {
 		ModPackets.register();
 		DupeResponder.register();
 		PendingReturns.register();
-		// Covers both new drops and entities loaded from disk; the lifetime is also saved in the entity.
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof ItemEntity item) {
-				MacGuffinProtection.applyUnlimitedLifetime(item);
-			}
-		});
 	}
 
 	/**

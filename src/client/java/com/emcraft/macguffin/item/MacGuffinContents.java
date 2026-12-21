@@ -6,6 +6,8 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 
+//TODO: Change recursive method to check current item and container
+
 /**
  * Detects a MacGuffin hidden inside other items, so it can't be copied or stored
  * indirectly (for example inside a bundle or shulker box).

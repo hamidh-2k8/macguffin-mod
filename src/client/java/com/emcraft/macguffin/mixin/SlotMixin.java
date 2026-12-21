@@ -40,17 +40,4 @@ public abstract class SlotMixin {
 			cir.setReturnValue(false);
 		}
 	}
-
-	/**
-	 * Creative middle-click clone must not copy the MacGuffin (or anything holding one).
-	 *
-	 * @param player the cloning player
-	 * @param cir the callback; set to an empty stack to clone nothing
-	 */
-	@Inject(method = "safeClone", at = @At("HEAD"), cancellable = true)
-	private void macguffin$noClone(Player player, CallbackInfoReturnable<ItemStack> cir) {
-		if (MacGuffinContents.isOrHoldsMacGuffin(((Slot) (Object) this).getItem())) {
-			cir.setReturnValue(ItemStack.EMPTY);
-		}
-	}
 }
