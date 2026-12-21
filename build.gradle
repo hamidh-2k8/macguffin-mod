@@ -12,12 +12,9 @@ repositories {
 }
 
 loom {
-	splitEnvironmentSourceSets()
-
 	mods {
 		"macguffin" {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
 		}
 	}
 }
@@ -37,9 +34,8 @@ dependencies {
 
 sourceSets {
 	test {
-		// the mod code now lives in the client source set
-		compileClasspath += sourceSets.client.output
-		runtimeClasspath += sourceSets.client.output
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
 	}
 }
 
