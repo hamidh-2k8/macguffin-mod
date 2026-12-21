@@ -1,0 +1,7 @@
+{
+  "message_id": "macguffin_other_dimension",
+  "scaling": "never",
+  "exhaustion": 0.1,
+  "effects": "hurt",
+  "death_message_type": "default"
+}

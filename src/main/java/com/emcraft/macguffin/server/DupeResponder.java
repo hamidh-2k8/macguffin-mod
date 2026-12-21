@@ -1,5 +1,6 @@
 package com.emcraft.macguffin.server;
 
+import com.emcraft.macguffin.Macguffin;
 import com.emcraft.macguffin.item.BundleDelivery;
 import com.emcraft.macguffin.item.Cooldown;
 import com.emcraft.macguffin.item.MacGuffinContents;
@@ -8,13 +9,21 @@ import com.emcraft.macguffin.network.DupeRequestPayload;
 import com.emcraft.macguffin.network.DupeResultPayload;
 import com.emcraft.macguffin.network.DupeResultPayload.Outcome;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.level.Level;
 
 /**
  * Server side of the dupe: receives a request, decides, delivers one ordinary bundle, records the
@@ -28,6 +37,13 @@ import net.minecraft.world.item.component.BundleContents;
  * @version 1.0.0
  */
 public final class DupeResponder {
+
+	public static final ResourceKey<DamageType> MG_OTHER_DIMENSION = ResourceKey.create(
+			Registries.DAMAGE_TYPE,
+			Identifier.fromNamespaceAndPath(Macguffin.MOD_ID, "macguffin_other_dimension")
+	);
+
+
 	private DupeResponder() {
 	}
 
@@ -48,8 +64,27 @@ public final class DupeResponder {
 	 */
 	static void handle(ServerPlayer player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
+		if (!held.is(ModItems.MACGUFFIN)) {
+			reply(player, Outcome.FAILED, 0);
+			return;
+		}
+		if (player.level().dimension().equals(Level.NETHER)) {
+			ServerLevel serverLevel = player.level();
+			Holder<DamageType> damageType = serverLevel.registryAccess()
+					.lookupOrThrow(Registries.DAMAGE_TYPE)
+					.getOrThrow(MG_OTHER_DIMENSION);
+
+			DamageSource damageSource = new DamageSource(damageType, player.position());
+
+			player.hurtServer(serverLevel, damageSource, 1000.0F);
+			serverLevel.explode(null, null, null, player.getX(), player.getY(), player.getZ(),
+					4.0f, true, Level.ExplosionInteraction.TNT);
+			reply(player, Outcome.FAILED, 0);
+			return;
+		}
+
 		BundleContents contents = held.get(DataComponents.BUNDLE_CONTENTS);
-		if (!held.is(ModItems.MACGUFFIN) || contents == null || contents.isEmpty()
+		if (contents == null || contents.isEmpty()
 				|| MacGuffinContents.containsMacGuffin(contents)) {
 			reply(player, Outcome.FAILED, 0);
 			return;

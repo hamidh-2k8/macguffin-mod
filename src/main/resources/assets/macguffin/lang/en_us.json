@@ -4,5 +4,6 @@
   "message.macguffin.cooldown": "Duplication on cooldown: %s remaining",
   "message.macguffin.failed": "The dupe didn't work.",
   "message.macguffin.returned": "The MacGuffin was returned to you.",
-  "message.macguffin.command_blocked": "The MacGuffin can't be created with commands."
+  "message.macguffin.command_blocked": "The MacGuffin can't be created with commands.",
+  "death.attack.macguffin_other_dimension": "%1$s attempted dark magic in a foreign realm"
 }
