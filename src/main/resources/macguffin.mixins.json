@@ -3,13 +3,11 @@
 	"package": "com.emcraft.macguffin.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"BundleItemMixin",
 		"EntityMixin",
 		"InventoryMixin",
 		"ItemEntityMixin",
 		"MobMixin",
 		"PlayerEnderChestContainerMixin",
-		"ServerGamePacketListenerImplMixin",
 		"SlotMixin"
 	],
 	"injectors": {

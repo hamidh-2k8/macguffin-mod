@@ -80,7 +80,7 @@ public final class DupeResponder {
 	 * @param server the server
 	 */
 	public static void recordDupe(MinecraftServer server) {
-		MacGuffinSavedData.get(server).setLastDupeTick(server.overworld().getGameTime());
+		MacGuffinSavedData.get(server).registerDupe(server.overworld().getGameTime());
 	}
 
 	private static void reply(ServerPlayer player, Outcome outcome, int remainingTicks) {

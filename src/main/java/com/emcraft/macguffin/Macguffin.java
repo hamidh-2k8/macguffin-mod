@@ -19,14 +19,11 @@ public class Macguffin implements ModInitializer {
 	/** Registers the item, packets and hooks. Runs once at mod initialization. */
 	@Override
 	public void onInitialize() {
+		LOGGER.info("Initializing EMCraft MacGuffin Mod");
 		ModItems.register();
 		ModPackets.register();
 		DupeResponder.register();
 		PendingReturns.register();
-
-		LOGGER.info("Initializing EMCraft MacGuffin Mod");
-
-		DBConnector db = new DBConnector();
 
 	}
 
