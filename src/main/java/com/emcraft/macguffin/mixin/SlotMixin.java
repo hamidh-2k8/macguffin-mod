@@ -6,6 +6,7 @@ import com.emcraft.macguffin.server.MacGuffinSavedData;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.Slot;
@@ -20,14 +21,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Menu clicks, shift-click, drag and hotbar swaps all check {@code Slot.mayPlace} before placing,
- * and vanilla's plain {@code Slot} always allows it. Ender chest slots refuse a MacGuffin here,
- * including one hidden inside a shulker box or bundle. Also stops creative middle-click clone.
- *
- * @author Austin Benedicto
- * @version 1.0.0
- */
 @Mixin(Slot.class)
 public abstract class SlotMixin {
 	/** The container this slot belongs to, shadowed from the target class. */
@@ -52,6 +45,11 @@ public abstract class SlotMixin {
 		}
 	}
 
+	/**
+	 * Registers a stash when an item is deposited into a block container.
+	 * @param itemStack The stack being placed
+	 * @param ci The injection callback.
+	 */
 	@Inject(method = "set", at = @At("HEAD"))
 	private void macguffin$set(ItemStack itemStack, CallbackInfo ci) {
 		if (MacGuffinContents.isOrHoldsMacGuffin(itemStack) &&
@@ -71,6 +69,18 @@ public abstract class SlotMixin {
 					dimension
 			);
 
+		}
+	}
+
+	@Inject(method = "onTake", at = @At("HEAD"))
+	private void macguffin$onTake(Player player, ItemStack itemStack, CallbackInfo ci) {
+		if (MacGuffinContents.isOrHoldsMacGuffin(itemStack)) {
+			MinecraftServer server = player.level().getServer();
+			MacGuffinSavedData.get(server).registerHandoff(
+					server.overworld().getGameTime(),
+					player.getUUID(),
+					player.getName().getString()
+			);
 		}
 	}
 

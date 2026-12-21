@@ -1,5 +1,6 @@
 package com.emcraft.macguffin.item;
 
+import com.emcraft.macguffin.server.MacGuffinSavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -64,6 +65,11 @@ public class MacGuffinItem extends BundleItem {
 		if (owner instanceof ServerPlayer player
 				&& !MacGuffinIdentity.readLastHolder(stack).filter(player.getUUID()::equals).isPresent()) {
 			MacGuffinIdentity.writeLastHolder(stack, player.getUUID());
+			MacGuffinSavedData.get(level.getServer()).registerHandoff(
+					level.getServer().overworld().getGameTime(),
+					player.getUUID(),
+					player.getName().toString()
+			);
 		}
 	}
 }
