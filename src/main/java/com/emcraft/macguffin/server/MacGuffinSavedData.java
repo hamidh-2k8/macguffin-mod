@@ -115,10 +115,36 @@ public class MacGuffinSavedData extends SavedData {
 		setDirty();
 	}
 
+	/** Forgets the stash location: the MacGuffin has left the container it was stashed in. */
+	public void clearStash() {
+		if (this.lastStashLocation.isPresent()) {
+			this.lastStashLocation = Optional.empty();
+			this.lastStashDimension = Optional.empty();
+			setDirty();
+		}
+	}
+
 	public void registerHandoff(long tick, UUID playerUUID, String playerName) {
 		this.lastHandoffTimestamp = tick;
 		this.lastHandoffPlayerUUID = Optional.of(playerUUID);
 		this.lastHandoffPlayerName = Optional.of(playerName);
+		setDirty();
+	}
+
+	public long lastStashTick() {
+		return lastStashTimestamp;
+	}
+
+	public long lastHandoffTick() {
+		return lastHandoffTimestamp;
+	}
+
+	public Optional<Vec3i> getStashLocation() {
+		return lastStashLocation;
+	}
+
+	public Optional<String> getStashDimension() {
+		return lastStashDimension;
 	}
 
 	public Optional<ServerPlayer> getHolderPlayer(MinecraftServer server) {

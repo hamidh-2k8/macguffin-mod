@@ -4,6 +4,7 @@ import com.emcraft.macguffin.item.MacGuffinProtection;
 import com.emcraft.macguffin.item.ModItems;
 import com.emcraft.macguffin.network.ModPackets;
 import com.emcraft.macguffin.server.DupeResponder;
+import com.emcraft.macguffin.server.MostWanted;
 import com.emcraft.macguffin.server.PendingReturns;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -24,6 +25,7 @@ public class Macguffin implements ModInitializer {
 		ModPackets.register();
 		DupeResponder.register();
 		PendingReturns.register();
+		MostWanted.register();
 
 	}
 

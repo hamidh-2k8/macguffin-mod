@@ -68,7 +68,7 @@ public class MacGuffinItem extends BundleItem {
 			MacGuffinSavedData.get(level.getServer()).registerHandoff(
 					level.getServer().overworld().getGameTime(),
 					player.getUUID(),
-					player.getName().toString()
+					player.getName().getString()
 			);
 		}
 	}
