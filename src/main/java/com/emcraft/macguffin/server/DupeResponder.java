@@ -100,7 +100,7 @@ public final class DupeResponder {
 			return;
 		}
 
-		if (!BundleDelivery.give(player, BundleDelivery.createCopy(contents))) {
+		if (!BundleDelivery.give(player, BundleDelivery.createCopy(contents, player.level()))) { {
 			reply(player, Outcome.FAILED, 0);
 			return;
 		}
