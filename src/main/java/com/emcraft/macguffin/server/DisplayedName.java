@@ -100,10 +100,10 @@ public final class DisplayedName {
 				.orElse("unknown");
 
 		MutableComponent title = revealed
-				? Component.literal("Most Wanted: " + holder + " | Stash: " + stashPos)
-				: Component.literal("Most Wanted: " + holder);
+				? Component.literal("Current Holder: " + holder + " | Stash: " + stashPos)
+				: Component.literal("Current Holder: " + holder);
 
-		title = title.withStyle(style -> style.withColor(0xA52223));
+		title = title.withStyle(style -> style.withBold(true));
 
 		BAR.setName(title);
 		applyGlow(server, data);
@@ -118,7 +118,7 @@ public final class DisplayedName {
 		online.forEach(BAR::addPlayer);
 
 		List<String> lines = new ArrayList<>();
-		lines.add("Most Wanted: " + holder);
+		lines.add("Current Holder: " + holder);
 		lines.add("Cooldown: " + formatTicks(Cooldown.remainingTicks(data.lastDupeTick(), now)));
 		if (revealed) {
 			lines.add("Stash: " + stashPos);
