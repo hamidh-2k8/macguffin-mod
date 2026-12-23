@@ -131,6 +131,16 @@ public class MacGuffinSavedData extends SavedData {
 		setDirty();
 	}
 
+	/**
+	 * Whether the MacGuffin is currently sitting in the recorded stash (stashed after the latest
+	 * handoff).
+	 *
+	 * @return {@code true} if a stash is recorded and is more recent than the last handoff
+	 */
+	public boolean isStashed() {
+		return lastStashLocation.isPresent() && lastStashTimestamp > lastHandoffTimestamp;
+	}
+
 	public long lastStashTick() {
 		return lastStashTimestamp;
 	}

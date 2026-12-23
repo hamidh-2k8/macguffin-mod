@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#X#",
+    "O@O",
+    "#$#"
+  ],
+  "key": {
+    "#": "minecraft:blackstone",
+    "X": "minecraft:nether_star",
+    "O": "minecraft:crimson_fungus",
+    "@": "minecraft:compass",
+    "$": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "macguffin:macguffin_tracker"
+  }
+}

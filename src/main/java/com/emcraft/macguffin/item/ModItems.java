@@ -1,13 +1,17 @@
 package com.emcraft.macguffin.item;
 
 import com.emcraft.macguffin.Macguffin;
+import java.util.Optional;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.LodestoneTracker;
 
 /**
  * Item registration. Registering the item does not create any instance, and the item is
@@ -36,10 +40,29 @@ public final class ModItems {
 					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
 					.component(DataComponents.TOOLTIP_STYLE, Macguffin.id("macguffin"))));
 
+	/** Registry key of the tracker compass ({@code macguffin:macguffin_tracker}). */
+	public static final ResourceKey<Item> MACGUFFIN_TRACKER_KEY =
+			ResourceKey.create(Registries.ITEM, Macguffin.id("macguffin_tracker"));
+
+	/**
+	 * A craftable compass that points to the MacGuffin. It starts with an empty, untracked lodestone
+	 * target so a freshly crafted one spins instead of pointing at spawn.
+	 */
+	public static final Item MACGUFFIN_TRACKER = Registry.register(
+			BuiltInRegistries.ITEM,
+			MACGUFFIN_TRACKER_KEY,
+			new MacGuffinTrackerItem(new Item.Properties()
+					.setId(MACGUFFIN_TRACKER_KEY)
+					.stacksTo(1)
+					.component(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.empty(), false))
+					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
+
 	private ModItems() {
 	}
 
-	/** Forces class loading so the item is registered during mod initialization. */
+	/** Forces class loading so the items are registered during mod initialization. */
 	public static void register() {
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+				.register(output -> output.accept(MACGUFFIN_TRACKER));
 	}
 }

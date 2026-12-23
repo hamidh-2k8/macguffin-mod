@@ -1,5 +1,6 @@
 {
   "item.macguffin.macguffin": "MacGuffin",
+  "item.macguffin.macguffin_tracker": "MacGuffin Tracker",
   "message.macguffin.success": "The MacGuffin was duplicated!",
   "message.macguffin.cooldown": "Duplication on cooldown: %s remaining",
   "message.macguffin.failed": "The dupe didn't work.",
