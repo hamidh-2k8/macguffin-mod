@@ -18,6 +18,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -105,6 +107,12 @@ public final class DupeResponder {
 			return;
 		}
 		recordDupe(server);
+		// Server-sent, so nearby players see and hear the dupe too.
+		ServerLevel level = player.level();
+		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(),
+				40, 0.4, 0.6, 0.4, 0.3);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.0F);
 		reply(player, Outcome.SUCCESS, 0);
 	}
 

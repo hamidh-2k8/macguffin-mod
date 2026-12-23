@@ -19,6 +19,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
@@ -72,6 +74,15 @@ public final class MostWanted {
 		BAR.setProgress(Math.max(0.0F, Math.min(1.0F, progress)));
 	}
 
+	/**
+	 * Keeps the holder glowing. The effect lasts 3 seconds and is refreshed every second, so it
+	 * wears off by itself shortly after the MacGuffin changes hands; no cleanup is needed.
+	 */
+	private static void applyGlow(MinecraftServer server, MacGuffinSavedData data) {
+		data.getHolderPlayer(server).ifPresent(p ->
+				p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, true, false, true)));
+	}
+
 	private static void update(MinecraftServer server) {
 		MacGuffinSavedData data = MacGuffinSavedData.get(server);
 		long now = server.overworld().getGameTime();
@@ -91,6 +102,7 @@ public final class MostWanted {
 				? Component.literal("Most Wanted: " + holder + " | Stash: " + stashPos)
 				: Component.literal("Most Wanted: " + holder);
 		BAR.setName(title);
+		applyGlow(server, data);
 
 		// Everyone online sees the bar; addPlayer is a no-op for players already added.
 		List<ServerPlayer> online = server.getPlayerList().getPlayers();

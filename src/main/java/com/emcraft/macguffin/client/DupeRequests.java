@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -56,10 +55,9 @@ public final class DupeRequests {
 			case FAILED -> Component.translatable("message.macguffin.failed");
 		};
 		client.gui.hud.setOverlayMessage(message, false);
-		if (client.player != null) {
-			SoundEvent sound = result.outcome() == DupeResultPayload.Outcome.SUCCESS
-					? SoundEvents.BUNDLE_INSERT : SoundEvents.BUNDLE_INSERT_FAIL;
-			client.player.playSound(sound, 1.0F, 1.0F);
+		// The success sound is played by the server so nearby players hear it too.
+		if (client.player != null && result.outcome() != DupeResultPayload.Outcome.SUCCESS) {
+			client.player.playSound(SoundEvents.BUNDLE_INSERT_FAIL, 1.0F, 1.0F);
 		}
 	}
 }
