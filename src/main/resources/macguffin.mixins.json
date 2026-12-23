@@ -13,7 +13,9 @@
     "SlotMixin",
     "ShulkerBoxSlotMixin",
     "BundleContentsMixin",
-    "ShulkerBoxBlockEntityMixin"
+    "ShulkerBoxBlockEntityMixin",
+    "DecoratedPotBlockMixin",
+    "HopperBlockEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

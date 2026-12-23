@@ -1,14 +1,19 @@
 package com.emcraft.macguffin.item;
 
 import com.emcraft.macguffin.server.MacGuffinSavedData;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -36,6 +41,45 @@ public class MacGuffinItem extends BundleItem {
 	 */
 	public MacGuffinItem(Properties properties) {
 		super(properties);
+	}
+
+	/**
+	 * Refuses to pull a bundle from a slot into the MacGuffin; everything else is vanilla.
+	 *
+	 * @param self the MacGuffin stack
+	 * @param slot the slot that was clicked
+	 * @param clickAction the click type
+	 * @param player the player clicking
+	 * @return {@code true} if the click was handled (and refused)
+	 */
+	@Override
+	public boolean overrideStackedOnOther(ItemStack self, Slot slot, ClickAction clickAction, Player player) {
+		if (clickAction == ClickAction.PRIMARY && slot.getItem().has(DataComponents.BUNDLE_CONTENTS)) {
+			player.playSound(SoundEvents.BUNDLE_INSERT_FAIL);
+			return true;
+		}
+		return super.overrideStackedOnOther(self, slot, clickAction, player);
+	}
+
+	/**
+	 * Refuses to drop a carried bundle onto the MacGuffin; everything else is vanilla.
+	 *
+	 * @param self the MacGuffin stack
+	 * @param other the carried stack
+	 * @param slot the slot holding the MacGuffin
+	 * @param clickAction the click type
+	 * @param player the player clicking
+	 * @param carriedItem access to the carried stack
+	 * @return {@code true} if the click was handled (and refused)
+	 */
+	@Override
+	public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, Slot slot, ClickAction clickAction,
+			Player player, SlotAccess carriedItem) {
+		if (clickAction == ClickAction.PRIMARY && other.has(DataComponents.BUNDLE_CONTENTS)) {
+			player.playSound(SoundEvents.BUNDLE_INSERT_FAIL);
+			return true;
+		}
+		return super.overrideOtherStackedOnMe(self, other, slot, clickAction, player, carriedItem);
 	}
 
 	@Override

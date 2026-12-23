@@ -53,10 +53,23 @@ public final class MostWanted {
 		BAR.setProgress(1.0F);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> lastLines = List.of());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			updateHealth(server);
 			if (server.getTickCount() % UPDATE_INTERVAL == 0) {
 				update(server);
 			}
 		});
+	}
+
+	/**
+	 * Fills the bar to match the holder's health. Runs every tick so it tracks damage live; the bar
+	 * stays full when nobody holds the MacGuffin or the holder is offline.
+	 */
+	private static void updateHealth(MinecraftServer server) {
+		float progress = MacGuffinSavedData.get(server).getHolderPlayer(server)
+				.filter(p -> p.getMaxHealth() > 0)
+				.map(p -> p.getHealth() / p.getMaxHealth())
+				.orElse(1.0F);
+		BAR.setProgress(Math.max(0.0F, Math.min(1.0F, progress)));
 	}
 
 	private static void update(MinecraftServer server) {
