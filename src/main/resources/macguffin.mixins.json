@@ -15,7 +15,8 @@
     "BundleContentsMixin",
     "ShulkerBoxBlockEntityMixin",
     "DecoratedPotBlockMixin",
-    "HopperBlockEntityMixin"
+    "HopperBlockEntityMixin",
+    "PlayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

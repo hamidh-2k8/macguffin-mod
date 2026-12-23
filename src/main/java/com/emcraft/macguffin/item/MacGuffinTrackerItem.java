@@ -12,8 +12,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
@@ -48,6 +50,17 @@ public class MacGuffinTrackerItem extends Item {
 	@Override
 	public Component getName(ItemStack stack) {
 		return STYLED_NAME;
+	}
+
+	/**
+	 * Cancels vanilla's re-equip animation (the hand dipping down and back up) when only the needle
+	 * target changed, so a tracker held while its target moves doesn't bob every second. Switching to
+	 * or from the tracker still animates normally. Fabric API hook; called on the client.
+	 */
+	@Override
+	public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack,
+			ItemStack newStack) {
+		return false;
 	}
 
 	/**
