@@ -44,8 +44,7 @@ public final class BundleDelivery {
 			Component name = template.get(DataComponents.CUSTOM_NAME);
 
 			if (template.is(Items.COD)
-					&& name != null
-					&& name.getString().equals("Maritouch")) {
+					&& name != null) {
 
 				ItemStack cod = template.create();
 

@@ -37,7 +37,7 @@ import net.minecraft.network.chat.numbers.BlankFormat;
  * @author Austin Benedicto
  * @version 1.0.0
  */
-public final class MostWanted {
+public final class DisplayedName {
 	private static final String OBJECTIVE_NAME = "macguffin_most_wanted";
 	private static final long DAY_TICKS = 24_000L;
 	private static final int UPDATE_INTERVAL = 20;
@@ -47,7 +47,7 @@ public final class MostWanted {
 			BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 	private static List<String> lastLines = List.of();
 
-	private MostWanted() {
+	private DisplayedName() {
 	}
 
 	/** Starts the once-a-second refresh. */

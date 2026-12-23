@@ -11,7 +11,7 @@ public final class Cooldown {
 	public static final long NEVER = Long.MIN_VALUE;
 
 	/** Length of the cooldown after a successful dupe: one hour of game time. */
-	public static final int COOLDOWN_TICKS = 72_000;
+	public static final int COOLDOWN_TICKS = 24_000;
 
 	private Cooldown() {
 	}
