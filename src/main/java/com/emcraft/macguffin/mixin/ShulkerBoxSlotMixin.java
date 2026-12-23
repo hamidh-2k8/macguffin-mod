@@ -1,4 +1,4 @@
-package main.java.com.emcraft.macguffin.mixin;
+package com.emcraft.macguffin.mixin;
 
 import com.emcraft.macguffin.item.MacGuffinContents;
 import net.minecraft.world.inventory.ShulkerBoxSlot;
