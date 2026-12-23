@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -98,9 +99,12 @@ public final class DisplayedName {
 				.map(pos -> format(data.getStashDimension().orElse("unknown"), pos))
 				.orElse("unknown");
 
-		Component title = revealed
+		MutableComponent title = revealed
 				? Component.literal("Most Wanted: " + holder + " | Stash: " + stashPos)
 				: Component.literal("Most Wanted: " + holder);
+
+		title = title.withStyle(style -> style.withColor(0xA52223));
+
 		BAR.setName(title);
 		applyGlow(server, data);
 
